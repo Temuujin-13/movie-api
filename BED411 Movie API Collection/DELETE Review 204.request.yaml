@@ -1,0 +1,4 @@
+$kind: http-request
+url: http://localhost:3000/reviews/1
+method: DELETE
+order: 37000

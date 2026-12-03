@@ -1,0 +1,9 @@
+$kind: http-request
+url: http://localhost:3000/directors
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: text
+  content: '{"name":"Hayao Miyazaki","birthYear":1941}'
+order: 17000

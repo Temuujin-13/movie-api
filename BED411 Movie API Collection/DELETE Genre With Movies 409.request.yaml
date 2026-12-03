@@ -1,0 +1,4 @@
+$kind: http-request
+url: http://localhost:3000/genres/1
+method: DELETE
+order: 12000

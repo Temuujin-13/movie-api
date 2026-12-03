@@ -1,0 +1,4 @@
+$kind: http-request
+url: http://localhost:3000/movies?q=Cinema&hasDirector=false&minYear=1995&maxYear=2025&isShowing=true&sort=year&order=asc&page=1&limit=10
+method: GET
+order: 22000

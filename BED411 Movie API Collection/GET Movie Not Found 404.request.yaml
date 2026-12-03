@@ -1,0 +1,4 @@
+$kind: http-request
+url: http://localhost:3000/movies/99999
+method: GET
+order: 28000

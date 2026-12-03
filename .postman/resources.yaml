@@ -1,0 +1,9 @@
+# Use this workspace to collaborate
+workspace:
+  id: fe38d479-daac-4947-878e-b3384d64cfea
+
+localResources:
+  collections:
+    - ../BED411 Movie API Collection
+  specs:
+    - ../openapi.yaml

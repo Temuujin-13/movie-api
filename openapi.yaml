@@ -1,0 +1,629 @@
+openapi: 3.0.3
+info:
+  title: Movie API
+  version: 1.0.0
+  description: REST API for Genres, Directors, Movies, and Reviews built with Express and Prisma.
+servers:
+  - url: http://localhost:3000
+    description: Local server
+
+tags:
+  - name: Genres
+  - name: Directors
+  - name: Movies
+  - name: Reviews
+
+components:
+  parameters:
+    PageParam:
+      name: page
+      in: query
+      schema:
+        type: integer
+        minimum: 1
+        default: 1
+    LimitParam:
+      name: limit
+      in: query
+      schema:
+        type: integer
+        minimum: 1
+        maximum: 50
+        default: 10
+    IdParam:
+      name: id
+      in: path
+      required: true
+      schema:
+        type: integer
+        minimum: 1
+
+  schemas:
+    Genre:
+      type: object
+      properties:
+        id:
+          type: integer
+          example: 1
+        name:
+          type: string
+          example: Sci-Fi
+        createdAt:
+          type: string
+          format: date-time
+    GenreInput:
+      type: object
+      required: [name]
+      properties:
+        name:
+          type: string
+          example: Documentary
+
+    Director:
+      type: object
+      properties:
+        id:
+          type: integer
+          example: 1
+        name:
+          type: string
+          example: Christopher Nolan
+        birthYear:
+          type: integer
+          nullable: true
+          example: 1970
+        createdAt:
+          type: string
+          format: date-time
+    DirectorInput:
+      type: object
+      required: [name]
+      properties:
+        name:
+          type: string
+          example: Denis Villeneuve
+        birthYear:
+          type: integer
+          nullable: true
+          example: 1967
+
+    Movie:
+      type: object
+      properties:
+        id:
+          type: integer
+          example: 1
+        title:
+          type: string
+          example: Interstellar
+        year:
+          type: integer
+          example: 2014
+        durationMin:
+          type: integer
+          example: 169
+        description:
+          type: string
+          nullable: true
+          example: Space exploration epic
+        isShowing:
+          type: boolean
+          example: true
+        genreId:
+          type: integer
+          example: 3
+        directorId:
+          type: integer
+          nullable: true
+          example: 1
+        createdAt:
+          type: string
+          format: date-time
+        genre:
+          $ref: '#/components/schemas/Genre'
+        director:
+          $ref: '#/components/schemas/Director'
+          nullable: true
+    MovieCreateInput:
+      type: object
+      required: [title, year, durationMin, isShowing, genreId]
+      properties:
+        title:
+          type: string
+          example: Dune Part Two
+        year:
+          type: integer
+          example: 2024
+        durationMin:
+          type: integer
+          example: 166
+        description:
+          type: string
+          example: Paul Atreides unites with Chani and the Fremen
+        isShowing:
+          type: boolean
+          example: true
+        genreId:
+          type: integer
+          example: 3
+        directorId:
+          type: integer
+          nullable: true
+          example: 2
+    MoviePatchInput:
+      type: object
+      properties:
+        title:
+          type: string
+          example: Updated Title
+        year:
+          type: integer
+          example: 2023
+        durationMin:
+          type: integer
+          example: 150
+        description:
+          type: string
+          example: Updated description
+        isShowing:
+          type: boolean
+          example: false
+        genreId:
+          type: integer
+          example: 1
+        directorId:
+          type: integer
+          nullable: true
+          example: 1
+
+    Review:
+      type: object
+      properties:
+        id:
+          type: integer
+          example: 1
+        rating:
+          type: integer
+          example: 5
+        comment:
+          type: string
+          nullable: true
+          example: Masterpiece
+        authorName:
+          type: string
+          example: Bat-Erdene
+        movieId:
+          type: integer
+          example: 1
+        createdAt:
+          type: string
+          format: date-time
+    ReviewInput:
+      type: object
+      required: [rating, authorName]
+      properties:
+        rating:
+          type: integer
+          minimum: 1
+          maximum: 5
+          example: 5
+        authorName:
+          type: string
+          example: Nomin
+        comment:
+          type: string
+          example: Great pacing and visuals
+
+    PaginationMeta:
+      type: object
+      properties:
+        page:
+          type: integer
+          example: 1
+        limit:
+          type: integer
+          example: 10
+        total:
+          type: integer
+          example: 25
+        pages:
+          type: integer
+          example: 3
+
+    Error:
+      type: object
+      required: [message]
+      properties:
+        message:
+          type: string
+          example: Invalid input
+        field:
+          type: string
+          example: rating
+
+paths:
+  /genres:
+    get:
+      tags: [Genres]
+      summary: List genres with pagination
+      parameters:
+        - $ref: '#/components/parameters/PageParam'
+        - $ref: '#/components/parameters/LimitParam'
+      responses:
+        '200':
+          description: Genre list
+        '400':
+          description: Bad request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+    post:
+      tags: [Genres]
+      summary: Create genre
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/GenreInput'
+      responses:
+        '201':
+          description: Created
+        '400':
+          description: Bad request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: Conflict
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /genres/{id}:
+    get:
+      tags: [Genres]
+      summary: Get genre by ID with movie count
+      parameters:
+        - $ref: '#/components/parameters/IdParam'
+      responses:
+        '200':
+          description: Genre details
+        '400':
+          description: Bad request
+        '404':
+          description: Not found
+    patch:
+      tags: [Genres]
+      summary: Update genre
+      parameters:
+        - $ref: '#/components/parameters/IdParam'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/GenreInput'
+      responses:
+        '200':
+          description: Updated
+        '400':
+          description: Bad request
+        '404':
+          description: Not found
+        '409':
+          description: Conflict
+    delete:
+      tags: [Genres]
+      summary: Delete genre
+      parameters:
+        - $ref: '#/components/parameters/IdParam'
+      responses:
+        '204':
+          description: Deleted
+        '400':
+          description: Bad request
+        '404':
+          description: Not found
+        '409':
+          description: Genre has movies
+
+  /genres/{id}/movies:
+    get:
+      tags: [Genres]
+      summary: List movies in genre with pagination
+      parameters:
+        - $ref: '#/components/parameters/IdParam'
+        - $ref: '#/components/parameters/PageParam'
+        - $ref: '#/components/parameters/LimitParam'
+      responses:
+        '200':
+          description: Movies in genre
+        '400':
+          description: Bad request
+        '404':
+          description: Not found
+
+  /directors:
+    get:
+      tags: [Directors]
+      summary: List directors with pagination
+      parameters:
+        - $ref: '#/components/parameters/PageParam'
+        - $ref: '#/components/parameters/LimitParam'
+      responses:
+        '200':
+          description: Director list
+        '400':
+          description: Bad request
+    post:
+      tags: [Directors]
+      summary: Create director
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DirectorInput'
+      responses:
+        '201':
+          description: Created
+        '400':
+          description: Bad request
+
+  /directors/{id}:
+    get:
+      tags: [Directors]
+      summary: Get director by ID with movie count
+      parameters:
+        - $ref: '#/components/parameters/IdParam'
+      responses:
+        '200':
+          description: Director details
+        '400':
+          description: Bad request
+        '404':
+          description: Not found
+    patch:
+      tags: [Directors]
+      summary: Update director
+      parameters:
+        - $ref: '#/components/parameters/IdParam'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DirectorInput'
+      responses:
+        '200':
+          description: Updated
+        '400':
+          description: Bad request
+        '404':
+          description: Not found
+    delete:
+      tags: [Directors]
+      summary: Delete director (movies keep directorId = null)
+      parameters:
+        - $ref: '#/components/parameters/IdParam'
+      responses:
+        '204':
+          description: Deleted
+        '400':
+          description: Bad request
+        '404':
+          description: Not found
+
+  /directors/{id}/movies:
+    get:
+      tags: [Directors]
+      summary: List movies by director with pagination
+      parameters:
+        - $ref: '#/components/parameters/IdParam'
+        - $ref: '#/components/parameters/PageParam'
+        - $ref: '#/components/parameters/LimitParam'
+      responses:
+        '200':
+          description: Movies by director
+        '400':
+          description: Bad request
+        '404':
+          description: Not found
+
+  /movies:
+    get:
+      tags: [Movies]
+      summary: Filter, sort, and paginate movies
+      parameters:
+        - name: q
+          in: query
+          schema:
+            type: string
+            example: star
+        - name: genreId
+          in: query
+          schema:
+            type: integer
+        - name: directorId
+          in: query
+          schema:
+            type: integer
+        - name: hasDirector
+          in: query
+          schema:
+            type: boolean
+        - name: minYear
+          in: query
+          schema:
+            type: integer
+        - name: maxYear
+          in: query
+          schema:
+            type: integer
+        - name: isShowing
+          in: query
+          schema:
+            type: boolean
+        - name: sort
+          in: query
+          schema:
+            type: string
+            enum: [title, year, durationMin, createdAt]
+        - name: order
+          in: query
+          schema:
+            type: string
+            enum: [asc, desc]
+        - name: minRating
+          in: query
+          schema:
+            type: number
+            minimum: 1
+            maximum: 5
+        - $ref: '#/components/parameters/PageParam'
+        - $ref: '#/components/parameters/LimitParam'
+      responses:
+        '200':
+          description: Filtered movie list
+        '400':
+          description: Bad request
+    post:
+      tags: [Movies]
+      summary: Create movie
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MovieCreateInput'
+      responses:
+        '201':
+          description: Created
+        '400':
+          description: Bad request
+
+  /movies/{id}:
+    get:
+      tags: [Movies]
+      summary: Get movie by ID with genre, director, review count, and average rating
+      parameters:
+        - $ref: '#/components/parameters/IdParam'
+      responses:
+        '200':
+          description: Movie details
+        '400':
+          description: Bad request
+        '404':
+          description: Not found
+    patch:
+      tags: [Movies]
+      summary: Partially update movie
+      parameters:
+        - $ref: '#/components/parameters/IdParam'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MoviePatchInput'
+      responses:
+        '200':
+          description: Updated
+        '400':
+          description: Bad request
+        '404':
+          description: Not found
+    delete:
+      tags: [Movies]
+      summary: Delete movie and its reviews
+      parameters:
+        - $ref: '#/components/parameters/IdParam'
+      responses:
+        '204':
+          description: Deleted
+        '400':
+          description: Bad request
+        '404':
+          description: Not found
+
+  /movies/{id}/reviews:
+    get:
+      tags: [Reviews]
+      summary: List reviews for a movie
+      parameters:
+        - $ref: '#/components/parameters/IdParam'
+        - name: sort
+          in: query
+          schema:
+            type: string
+            enum: [rating, createdAt]
+        - name: order
+          in: query
+          schema:
+            type: string
+            enum: [asc, desc]
+        - $ref: '#/components/parameters/PageParam'
+        - $ref: '#/components/parameters/LimitParam'
+      responses:
+        '200':
+          description: Movie reviews
+        '400':
+          description: Bad request
+        '404':
+          description: Not found
+    post:
+      tags: [Reviews]
+      summary: Create review for a movie
+      parameters:
+        - $ref: '#/components/parameters/IdParam'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReviewInput'
+      responses:
+        '201':
+          description: Created
+        '400':
+          description: Bad request
+        '404':
+          description: Not found
+        '409':
+          description: Duplicate review by author on this movie
+
+  /reviews/{id}:
+    patch:
+      tags: [Reviews]
+      summary: Update review
+      parameters:
+        - $ref: '#/components/parameters/IdParam'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReviewInput'
+      responses:
+        '200':
+          description: Updated
+        '400':
+          description: Bad request
+        '404':
+          description: Not found
+    delete:
+      tags: [Reviews]
+      summary: Delete review
+      parameters:
+        - $ref: '#/components/parameters/IdParam'
+      responses:
+        '204':
+          description: Deleted
+        '400':
+          description: Bad request
+        '404':
+          description: Not found

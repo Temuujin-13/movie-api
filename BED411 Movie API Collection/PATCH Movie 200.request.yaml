@@ -1,0 +1,9 @@
+$kind: http-request
+url: http://localhost:3000/movies/1
+method: PATCH
+headers:
+  Content-Type: application/json
+body:
+  type: text
+  content: '{"isShowing":false}'
+order: 32000

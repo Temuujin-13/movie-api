@@ -1,0 +1,9 @@
+$kind: http-request
+url: http://localhost:3000/movies/1/reviews
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: text
+  content: '{"rating":7,"authorName":"Tester"}'
+order: 34000

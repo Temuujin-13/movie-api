@@ -1,0 +1,9 @@
+$kind: http-request
+url: http://localhost:3000/movies
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: text
+  content: '{"title":"Test","year":2020,"durationMin":120,"isShowing":true,"genreId":1,"id":999}'
+order: 29000

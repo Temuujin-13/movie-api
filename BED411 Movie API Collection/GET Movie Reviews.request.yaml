@@ -1,0 +1,4 @@
+$kind: http-request
+url: http://localhost:3000/movies/1/reviews?sort=rating&order=desc
+method: GET
+order: 33000

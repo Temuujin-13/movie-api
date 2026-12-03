@@ -1,0 +1,9 @@
+$kind: http-request
+url: http://localhost:3000/directors
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: text
+  content: '{"name":"Test Director","birthYear":3000}'
+order: 18000

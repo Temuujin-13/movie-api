@@ -1,0 +1,9 @@
+$kind: http-request
+url: http://localhost:3000/genres
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: text
+  content: '{"name":"   "}'
+order: 10000

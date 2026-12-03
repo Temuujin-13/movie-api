@@ -1,0 +1,5 @@
+$kind: http-request
+name: GET Movies MinYear > MaxYear 400
+url: http://localhost:3000/movies?minYear=2020&maxYear=2000
+method: GET
+order: 25000

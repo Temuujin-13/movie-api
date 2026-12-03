@@ -1,0 +1,9 @@
+$kind: http-request
+url: http://localhost:3000/reviews/1
+method: PATCH
+headers:
+  Content-Type: application/json
+body:
+  type: text
+  content: '{"rating":4}'
+order: 36000

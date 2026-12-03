@@ -1,0 +1,4 @@
+$kind: http-request
+url: http://localhost:3000/movies?sort=password
+method: GET
+order: 24000

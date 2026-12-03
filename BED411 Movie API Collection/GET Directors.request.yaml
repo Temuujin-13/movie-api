@@ -1,0 +1,4 @@
+$kind: http-request
+url: http://localhost:3000/directors?page=1&limit=10
+method: GET
+order: 14000

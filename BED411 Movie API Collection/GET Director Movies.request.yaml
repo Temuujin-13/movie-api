@@ -1,0 +1,4 @@
+$kind: http-request
+url: http://localhost:3000/directors/1/movies
+method: GET
+order: 20000

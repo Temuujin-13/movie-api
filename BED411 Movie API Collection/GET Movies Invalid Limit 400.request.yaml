@@ -1,0 +1,4 @@
+$kind: http-request
+url: http://localhost:3000/movies?limit=100
+method: GET
+order: 23000
